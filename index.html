@@ -31,7 +31,7 @@ aside{padding:30px 34px;border-right:1px solid #28344a}.eyebrow{font-size:11px;l
 </style>
 </head>
 <body>
-<header><div class="brand"><b>H</b>HTCV · VIP Preview Studio</div><span>BẢN MẪU · KHÔNG PHẢI KẾT QUẢ CHÍNH THỨC</span></header>
+<header><div class="brand"><b>H</b>HTCV · VIP Preview Studio</div><span>VIP PREVIEW STUDIO</span></header>
 <main><aside><div class="eyebrow">HTCV / EDITOR</div><h1>Trình thiết kế thông báo</h1><p class="muted">Bên trái nhập thông tin, bên phải xem trước mẫu hình theo 4 ảnh tham khảo.</p>
 <div class="section"><h3>01 / CHỌN MẪU THÔNG BÁO</h3><div class="tabs" id="tabs"></div></div>
 <div class="section"><h3>02 / THÔNG TIN TÀI KHOẢN</h3><div class="fields">
@@ -41,23 +41,25 @@ aside{padding:30px 34px;border-right:1px solid #28344a}.eyebrow{font-size:11px;l
 <label class="field"><span>Tên tài khoản</span><input data-key="account"></label>
 <label class="field"><span>Tài khoản đích</span><input data-key="newAccount"></label>
 <label class="field"><span>Cấp VIP (1–60)</span><input data-key="vip" type="number" min="1" max="60"></label>
-<label class="field full"><span>Ngày ghi nhận</span><input data-key="date" type="date"></label>
+<label class="field full"><span>Ngày ghi nhận</span><input data-key="date" type="datetime-local" step="1"></label>
 </div></div>
-<div class="section"><h3>03 / TRẠNG THÁI & TIẾN ĐỘ MÔ PHỎNG</h3>
+<div class="section"><h3>03 / TRẠNG THÁI & TIẾN ĐỘ</h3>
 <label class="field"><span>Trạng thái</span><select data-key="status"><option>Chưa phê duyệt</option><option>Đang xử lý</option><option>Hoàn thành</option><option>Không đạt điều kiện</option></select></label>
 <label class="field"><span>Ghi chú</span><textarea data-key="reason" rows="3"></textarea></label>
 <label class="field"><span>Tiến độ: <output id="pct">80%</output></span><input data-key="progress" type="range" min="0" max="100"></label>
-<label class="field"><span>5 bước hoàn thành (mô phỏng)</span><div class="checks" id="steps"></div></label>
-<div class="actions"><button class="primary" id="print" type="button">In / Lưu PDF</button><button id="reset" type="button">Đặt lại</button></div>
-<div class="info">Công cụ tạo bản minh họa giao diện, không xác thực giao dịch hoặc tài khoản VIP. Mọi kết quả đều là dữ liệu mẫu. Không kết nối với QQ88, V79 hoặc tổ chức phê duyệt nào.</div>
+<label class="field"><span>5 bước hoàn thành</span><div class="checks" id="steps"></div></label>
+<div class="actions"><button class="primary" id="copyImage" type="button">Copy ảnh</button><button class="primary" id="downloadImage" type="button">Tải ảnh PNG</button><button class="primary" id="print" type="button">In / Lưu PDF</button><button id="reset" type="button">Đặt lại</button></div>
+<p id="exportStatus" role="status" aria-live="polite"></p><div class="info">Công cụ tạo bản minh họa giao diện, không xác thực giao dịch hoặc tài khoản VIP. Mọi kết quả đều là dữ liệu mẫu. Không kết nối với QQ88, V79 hoặc tổ chức phê duyệt nào.</div>
 </div></aside>
-<section class="previewArea"><div class="previewHead"><div><div class="eyebrow">LIVE PREVIEW</div><h2 id="previewTitle"></h2></div><small>Khổ dọc 9:16</small></div><div class="stage"><div class="watermark">BẢN MẪU · DEMO</div><div id="preview" style="width:100%"></div><div class="foot">HTCV PREVIEW · CHỈ DÙNG ĐỂ MINH HỌA</div></div></section></main>
+<section class="previewArea"><div class="previewHead"><div><div class="eyebrow">LIVE PREVIEW</div><h2 id="previewTitle"></h2></div><small>Khổ dọc 9:16</small></div><div class="stage"><div class="watermark">BẢN XEM TRƯỚC · CHƯA XÁC THỰC</div><div id="preview" style="width:100%"></div><div class="foot">HTCV PREVIEW · DỮ LIỆU NHẬP THỦ CÔNG</div></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-const defaults={template:'rejected',oldSite:'QQ88',newSite:'V79',oldAccount:'khoalo2008',account:'Khoaminh0947',newAccount:'duy200619',vip:3,date:'2026-12-12',status:'Chưa phê duyệt',reason:'Tài khoản chưa đáp ứng điều kiện của chương trình chuyển đổi.',progress:80,steps:[true,true,false,false,false]};
+function localNow(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,19);}
+const defaults={template:'rejected',oldSite:'QQ88',newSite:'V79',oldAccount:'khoalo2008',account:'Khoaminh0947',newAccount:'duy200619',vip:3,date:localNow(),status:'Chưa phê duyệt',reason:'Tài khoản chưa đáp ứng điều kiện của chương trình chuyển đổi.',progress:80,steps:[true,true,false,false,false]};
 let state=JSON.parse(JSON.stringify(defaults));
 const titles={form:'Phiếu chuyển đổi',rejected:'Thông báo không đạt',success:'Tiến trình 5 bước',progress:'Tiến độ phần trăm'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const date=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'—';};
+const date=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(x||'');return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]+':'+(m[6]||'00'):'—';};
 const row=(label,value)=>'<div><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
 const details=(rows)=>'<div class="details">'+rows.map(x=>row(...x)).join('')+'</div>';
 function template(){
@@ -65,15 +67,15 @@ function template(){
  if(state.template==='rejected')return '<div class="sheet"><div class="seal red">✕</div><h2 class="dangerTitle">THÔNG BÁO CHUYỂN ĐỔI TÀI KHOẢN VIP<br>KHÔNG ĐẠT ĐIỀU KIỆN</h2><p>Bản xem trước do người dùng nhập, không phải phê duyệt chính thức.</p>'+details([['Tên tài khoản',state.account],['Chuyển đổi VIP',pair],['Cấp VIP',vip],['Ngày ghi nhận',day],['Trạng thái','Không đạt điều kiện']])+'<div class="note"><b>Ghi chú:</b> '+esc(state.reason)+'</div></div>';
  if(state.template==='success'){
    const ls=['Tên tài khoản mới: '+state.newAccount,'Máy chủ đích: '+state.newSite,'Phát sinh giao dịch','Kiểm tra điều kiện VIP','Đối chiếu số tiền'];
-   return '<div class="sheet"><div class="seal green">✓</div><h2 class="goodTitle">TIẾN TRÌNH XÁC THỰC<br>CHUYỂN ĐỔI VIP</h2><p>Minh họa quy trình '+esc(pair)+'. Không xác nhận giao dịch thật.</p><div class="steps">'+ls.map((v,i)=>{const ok=state.steps[i];return '<div class="step"><span class="symbol '+(ok?'ok':'waiting')+'">'+(ok?'✓':'−')+'</span><b>Bước '+(i+1)+': '+esc(v)+'</b><em class="'+(ok?'ok':'waiting')+'">'+(ok?'Hoàn thành (mẫu)':'Chưa hoàn thành')+'</em></div>';}).join('')+'</div><p>Ngày ghi nhận: '+day+'</p><div class="pill">Hoàn thành '+state.steps.filter(Boolean).length+'/5 bước (mẫu)</div></div>';
+   return '<div class="sheet"><div class="seal green">✓</div><h2 class="goodTitle">TIẾN TRÌNH XÁC THỰC<br>CHUYỂN ĐỔI VIP</h2><p>Minh họa quy trình '+esc(pair)+'. Không xác nhận giao dịch thật.</p><div class="steps">'+ls.map((v,i)=>{const ok=state.steps[i];return '<div class="step"><span class="symbol '+(ok?'ok':'waiting')+'">'+(ok?'✓':'−')+'</span><b>Bước '+(i+1)+': '+esc(v)+'</b><em class="'+(ok?'ok':'waiting')+'">'+(ok?'Hoàn thành':'Chưa hoàn thành')+'</em></div>';}).join('')+'</div><p>Ngày ghi nhận: '+day+'</p><div class="pill">Hoàn thành '+state.steps.filter(Boolean).length+'/5 bước</div></div>';
  }
- if(state.template==='progress')return '<div class="sheet"><div class="circle" style="--pct:'+state.progress+'"><div><b>'+state.progress+'%</b><small>Tiến độ mẫu</small></div></div><h2 class="goodTitle">TIẾN ĐỘ CHUYỂN ĐỔI VIP<br>'+state.progress+'%</h2><p>Tiến độ nhập thủ công, không phải kết quả phê duyệt thực tế.</p>'+details([['Tên tài khoản',state.account],['Trang mới',state.newSite],['Cấp VIP',vip],['Trang cũ',state.oldSite],['Ngày ghi nhận',day]])+'<div class="bar"><i style="width:'+state.progress+'%"></i></div><p>'+esc(state.status)+' · '+state.progress+'% (mô phỏng)</p><div class="note">'+esc(state.reason)+'</div></div>';
+ if(state.template==='progress')return '<div class="sheet"><div class="circle" style="--pct:'+state.progress+'"><div><b>'+state.progress+'%</b><small>Tiến độ</small></div></div><h2 class="goodTitle">TIẾN ĐỘ CHUYỂN ĐỔI VIP<br>'+state.progress+'%</h2><p>Tiến độ nhập thủ công, không phải kết quả phê duyệt thực tế.</p>'+details([['Tên tài khoản',state.account],['Trang mới',state.newSite],['Cấp VIP',vip],['Trang cũ',state.oldSite],['Ngày ghi nhận',day]])+'<div class="bar"><i style="width:'+state.progress+'%"></i></div><p>'+esc(state.status)+' · '+state.progress+'%</p><div class="note">'+esc(state.reason)+'</div></div>';
  const f=(a,b)=>'<div class="mockField"><small>'+a+'</small><strong>'+esc(b)+'</strong></div>';
- return '<div class="sheet"><div class="mockTitle"><b>☷ Dữ Liệu Chuyển Đổi VIP</b><em>BẢN MẪU</em></div><p style="text-align:left;font-weight:bold">KẾT QUẢ PHÊ DUYỆT (MÔ PHỎNG)</p>'+f('TRANG CŨ (CHUYỂN ĐI)',state.oldSite)+f('TRANG MỚI NHẬN VIP',state.newSite)+'<div class="mockGrid">'+f('TÀI KHOẢN TRANG CŨ',state.oldAccount)+f('TÊN TÀI KHOẢN',state.account)+'</div>'+f('CẤP VIP CHUYỂN ĐỔI',vip)+f('NGÀY GỬI PHÊ DUYỆT',day)+f('TRẠNG THÁI',state.status)+f('LÝ DO / GHI CHÚ',state.reason)+'</div>';
+ return '<div class="sheet"><div class="mockTitle"><b>☷ Dữ Liệu Chuyển Đổi VIP</b><em>Xem trước</em></div><p style="text-align:left;font-weight:bold">TRẠNG THÁI CHUYỂN ĐỔI</p>'+f('TRANG CŨ (CHUYỂN ĐI)',state.oldSite)+f('TRANG MỚI NHẬN VIP',state.newSite)+'<div class="mockGrid">'+f('TÀI KHOẢN TRANG CŨ',state.oldAccount)+f('TÊN TÀI KHOẢN',state.account)+'</div>'+f('CẤP VIP CHUYỂN ĐỔI',vip)+f('NGÀY GỬI PHÊ DUYỆT',day)+f('TRẠNG THÁI',state.status)+f('LÝ DO / GHI CHÚ',state.reason)+'</div>';
 }
 function paint(){document.getElementById('preview').innerHTML=template();document.getElementById('previewTitle').textContent=titles[state.template];document.getElementById('pct').textContent=state.progress+'%';}
 function bind(){
- document.querySelectorAll('[data-key]').forEach(input=>{input.value=state[input.dataset.key];input.addEventListener('input',()=>{const k=input.dataset.key;state[k]=['vip','progress'].includes(k)?Number(input.value):input.value;paint();});});
+ document.querySelectorAll('[data-key]').forEach(input=>{input.value=state[input.dataset.key];input.oninput=()=>{const k=input.dataset.key;state[k]=['vip','progress'].includes(k)?Number(input.value):input.value;paint();};});
  document.getElementById('tabs').innerHTML=Object.entries(titles).map(([k,v])=>'<button type="button" data-tab="'+k+'" class="'+(state.template===k?'active':'')+'">'+v+'</button>').join('');
  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{state.template=btn.dataset.tab;bind();paint();});
  document.getElementById('steps').innerHTML=state.steps.map((ok,i)=>'<label><input type="checkbox" data-step="'+i+'" '+(ok?'checked':'')+'> Bước '+(i+1)+'</label>').join('');
@@ -81,6 +83,16 @@ function bind(){
  document.getElementById('print').onclick=()=>window.print();
  document.getElementById('reset').onclick=()=>{state=JSON.parse(JSON.stringify(defaults));bind();paint();};
 }
+async function imageBlob(){
+ if(typeof html2canvas!=='function')throw new Error('Không tải được thư viện xuất ảnh. Kiểm tra Internet.');
+ if(document.fonts)await document.fonts.ready;
+ const stage=document.querySelector('.stage');
+ const canvas=await html2canvas(stage,{scale:2,width:540,height:960,backgroundColor:'#e9eef4',onclone:doc=>{const el=doc.querySelector('.stage');el.style.zoom='1';el.style.boxShadow='none';}});
+ return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Không tạo được PNG')),'image/png'));
+}
+const report=t=>document.getElementById('exportStatus').textContent=t;
+document.getElementById('downloadImage').onclick=async()=>{try{report('Đang tạo ảnh...');const b=await imageBlob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='htcv-preview-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);report('Đã tạo ảnh PNG.');}catch(e){report(e.message);}};
+document.getElementById('copyImage').onclick=async()=>{try{if(!navigator.clipboard?.write||!window.ClipboardItem)throw new Error('Hãy mở app qua localhost bằng Chrome hoặc Edge, hoặc dùng nút Tải ảnh PNG.');report('Đang copy ảnh...');await navigator.clipboard.write([new ClipboardItem({'image/png':imageBlob()})]);report('Đã copy ảnh vào clipboard.');}catch(e){report('Không copy được: '+e.message);}};
 bind();paint();
 </script>
 </body>
